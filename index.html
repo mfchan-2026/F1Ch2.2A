@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有向數加減九宮格挑戰賽</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+        }
+        /* Ensure 1:1 perfect square for grid items */
+        .aspect-square-forced {
+            aspect-ratio: 1 / 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+    <div id="app" class="w-full max-w-5xl mx-auto p-4 sm:p-6 flex-grow flex flex-col justify-center">
+        
+        <!-- ==================== SCREEN 1: INTRO / FIRST PAGE ==================== -->
+        <div id="screen-intro" class="flex flex-col gap-6 w-full animate-fadeIn">
+            <!-- Header Title -->
+            <div class="flex flex-col items-center justify-center mb-2 animate-fadeIn">
+                <div class="flex items-center gap-4 bg-white/80 p-2 rounded-2xl">
+                    <div class="bg-[#4285F4] text-white p-2 rounded-lg font-bold flex items-center justify-center shadow-sm w-12 h-12 leading-none">
+                        <span class="text-lg">1 2<br>3 4</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0F9D58] tracking-wider">有向數加減九宮格挑戰賽</h1>
+                </div>
+            </div>
+
+            <!-- Main Content Card -->
+            <div class="bg-white rounded-[2rem] shadow-xl p-4 sm:p-8 flex flex-col gap-6 border border-slate-100 max-w-5xl mx-auto w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                    
+                    <!-- Left Card: Grid Preview -->
+                    <div class="bg-[#F8F9FA] p-6 sm:p-8 rounded-2xl border border-slate-200 flex flex-col items-center justify-center relative">
+                        <h2 class="text-xl font-bold text-slate-800 mb-6 text-center">九宮格版面</h2>
+                        
+                        <!-- Outer Grid Container matching screenshot -->
+                        <div class="bg-[#E8EAED] p-3 rounded-xl">
+                            <!-- 3x3 Preview Grid -->
+                            <div class="grid grid-cols-3 gap-2 w-full max-w-[240px] mx-auto">
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 1</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 2</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 3</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 4</div>
+                                <div class="bg-[#311B92] text-white font-bold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-md transition-transform hover:scale-110">Monster</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 5</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 6</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 7</div>
+                                <div class="bg-[#D2E3FC] text-[#1967D2] font-semibold rounded-lg aspect-square-forced flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-105">Level 8</div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-500 text-center mt-6 leading-relaxed">Monster 固定在中央<br>1-8 級難度隨機分佈四周</p>
+                    </div>
+
+                    <!-- Right Card: Rules and Scoring -->
+                    <div class="bg-[#F1F8F5] p-6 sm:p-8 rounded-2xl border border-[#E6F4EA] flex flex-col justify-center">
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="text-2xl">📋</span>
+                            <h2 class="text-xl font-bold text-[#0F9D58]">遊戲與計分機制</h2>
+                        </div>
+                        <ul class="space-y-4 text-[15px] sm:text-base text-slate-700 leading-relaxed">
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#4285F4] font-bold mt-0.5">•</span>
+                                <div><strong class="text-[#4285F4]">基礎起步：</strong>起始分數 100 分。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-[#0F9D58] font-bold mt-0.5">•</span>
+                                <div><strong class="text-[#0F9D58]">答題加分：</strong>答對 +50 分；答錯 <span class="text-red-500 font-bold">不扣分</span>，但該格作廢。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-orange-500 font-bold mt-0.5">•</span>
+                                <div><strong class="text-orange-500">速度加成：</strong>每題30秒，10秒內作答額外 +20 分。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-purple-600 font-bold mt-0.5">•</span>
+                                <div><strong class="text-purple-600">連線獎勵：</strong>成功連成一條橫/直線(斜線不計)額外 +200 分。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-red-600 font-bold mt-0.5">•</span>
+                                <div><strong class="text-red-600">Monster 豪賭：</strong>完成周圍 8 題解鎖。答對 <span class="text-red-600 font-bold">總分數 乘 2</span>，答錯不扣分！</div>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Start Game Button -->
+                <button onclick="startGame()" class="w-full bg-[#0F9D58] hover:bg-[#0b8043] active:scale-[0.99] text-white font-bold text-xl py-4 px-8 rounded-xl shadow-md transition-all duration-200 cursor-pointer flex items-center justify-center mt-2">
+                    進入遊戲
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: GAME BOARD ==================== -->
+        <div id="screen-game" class="hidden flex flex-col gap-6 w-full animate-fadeIn">
+            <!-- Top Dashboard Stats -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-xl font-bold text-sm">分數: <span id="current-score" class="text-lg">100</span></span>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-xl font-semibold text-sm">完成進度: <span id="completed-count">0</span> / 8</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="monster-status-badge" class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-xl font-semibold text-sm flex items-center gap-1">
+                        🔒 Monster 鎖定中
+                    </span>
+                    <button onclick="resetGame()" class="text-slate-400 hover:text-slate-600 text-sm font-semibold underline">重新開始</button>
+                </div>
+            </div>
+
+            <!-- 3x3 Game Grid Container -->
+            <div class="w-full max-w-md mx-auto">
+                <div id="game-grid" class="grid grid-cols-3 gap-3 w-full">
+                    <!-- Dynamic Grid Cells will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: SUMMARY / FINALE ==================== -->
+        <div id="screen-summary" class="hidden flex flex-col gap-6 w-full max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-3xl shadow-lg border border-slate-100 animate-fadeIn">
+            <div class="text-center">
+                <div class="inline-block bg-emerald-100 text-emerald-600 p-3 rounded-2xl text-3xl mb-3">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">挑戰結算報告</h2>
+                <p class="text-slate-500 text-sm mt-1">有向數加減九宮格挑戰完成！</p>
+            </div>
+
+            <div class="bg-slate-50 p-4 sm:p-6 rounded-2xl space-y-3 text-sm sm:text-base border border-slate-100">
+                <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span class="text-slate-600">1. 基礎起步分</span>
+                    <span class="font-bold text-slate-800" id="summary-base">100 分</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span class="text-slate-600">2. 答題加分 (答對題數 × 50)</span>
+                    <span class="font-bold text-emerald-600" id="summary-correct">+0 分</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span class="text-slate-600">3. 速度加成 (總耗時: <span id="summary-time">0</span> 秒)</span>
+                    <span class="font-bold text-emerald-600" id="summary-speed">+0 分</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span class="text-slate-600">4. 連線獎勵 (<span id="summary-lines-count">0</span> 條線)</span>
+                    <span class="font-bold text-emerald-600" id="summary-lines">+0 分</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span class="text-slate-600">5. Monster 豪賭結果</span>
+                    <span class="font-bold text-purple-600" id="summary-monster">未挑戰</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 text-lg sm:text-xl font-extrabold">
+                    <span class="text-slate-800">最後總得分</span>
+                    <span class="text-emerald-600" id="summary-final">100 分</span>
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-lg py-3 px-6 rounded-xl shadow-md transition-all duration-200 cursor-pointer">
+                再次挑戰
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ==================== QUESTION MODAL ==================== -->
+    <div id="question-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-scaleUp">
+            <!-- Modal Header -->
+            <div class="bg-slate-100 px-6 py-4 flex items-center justify-between border-b border-slate-200">
+                <span id="modal-title" class="font-bold text-slate-700 text-lg">Level X 挑戰</span>
+                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl shadow-xs border border-slate-200 font-bold text-emerald-600 text-sm">
+                    ⏱️ <span id="modal-timer">30</span>s
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 flex flex-col gap-6">
+                <!-- Question Box -->
+                <div class="text-center py-6 bg-emerald-50/50 rounded-2xl border border-emerald-100">
+                    <p class="text-xs text-slate-400 mb-1">計算下列有向數算式：</p>
+                    <div id="modal-question-text" class="text-2xl sm:text-3xl font-black text-slate-800 tracking-wider">
+                        -5 + 8
+                    </div>
+                </div>
+
+                <!-- Input Display -->
+                <div class="relative">
+                    <div id="answer-display" class="w-full bg-slate-100 text-slate-800 text-3xl font-black text-center py-4 rounded-2xl border-2 border-slate-200 tracking-wider min-h-[72px] flex items-center justify-center">
+                        <span class="text-slate-300">輸入答案...</span>
+                    </div>
+                </div>
+
+                <!-- Virtual Keypad -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="keypadPress('1')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">1</button>
+                    <button onclick="keypadPress('2')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">2</button>
+                    <button onclick="keypadPress('3')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">3</button>
+                    <button onclick="keypadPress('4')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">4</button>
+                    <button onclick="keypadPress('5')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">5</button>
+                    <button onclick="keypadPress('6')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">6</button>
+                    <button onclick="keypadPress('7')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">7</button>
+                    <button onclick="keypadPress('8')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">8</button>
+                    <button onclick="keypadPress('9')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">9</button>
+                    <button onclick="keypadPress('-')" class="bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-800 text-xl font-bold py-3.5 rounded-xl transition-all">-</button>
+                    <button onclick="keypadPress('0')" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 text-xl font-bold py-3.5 rounded-xl transition-all">0</button>
+                    <button onclick="keypadDelete()" class="bg-rose-100 hover:bg-rose-200 active:bg-rose-300 text-rose-700 text-lg font-bold py-3.5 rounded-xl transition-all">⌫ 取消</button>
+                </div>
+
+                <!-- Submit Button -->
+                <button onclick="submitAnswer()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-lg py-4 rounded-xl shadow-md transition-all cursor-pointer">
+                    確認送出
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State Variables
+        let score = 100;
+        let gameStartedAt = 0;
+        let totalGameTime = 0;
+        let currentCellIndex = null;
+        let currentCorrectAnswer = 0;
+        let currentLevelType = null; // 1-8 or 'monster'
+        let timerInterval = null;
+        let timeLeft = 30;
+        let questionStartTime = 0;
+        let speedBonusEarned = 0;
+        let correctCount = 0;
+        let currentLineCount = 0; // 新增：追蹤目前的連線數量，用於即時更新分數
+        let monsterStatus = 'locked'; // 'locked', 'unlocked', 'completed', 'failed'
+        let monsterResult = null; // true, false, or null
+
+        // Grid Mapping (3x3 = 9 cells, index 4 is center Monster)
+        // cells[0..8]: { id, level (1-8 or 'monster'), status: 'open' | 'o' | 'x', expression, answer }
+        let gridCells = [];
+
+        function initGameData() {
+            score = 100;
+            correctCount = 0;
+            speedBonusEarned = 0;
+            currentLineCount = 0; // 重置連線數量
+            monsterStatus = 'locked';
+            monsterResult = null;
+            totalGameTime = 0;
+
+            // Randomize levels 1 to 8 for the 8 surrounding cells
+            let levels = [1, 2, 3, 4, 5, 6, 7, 8];
+            // Shuffle levels
+            for (let i = levels.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [levels[i], levels[j]] = [levels[j], levels[i]];
+            }
+
+            gridCells = [];
+            let levelIdx = 0;
+            for (let i = 0; i < 9; i++) {
+                if (i === 4) {
+                    // Center Monster
+                    gridCells.push({
+                        index: 4,
+                        type: 'monster',
+                        status: 'locked',
+                        expression: '',
+                        answer: 0
+                    });
+                } else {
+                    let lvl = levels[levelIdx++];
+                    let q = generateQuestion(lvl);
+                    gridCells.push({
+                        index: i,
+                        type: 'level',
+                        level: lvl,
+                        status: 'open', // 'open', 'o', 'x'
+                        expression: q.expr,
+                        answer: q.ans
+                    });
+                }
+            }
+        }
+
+        function generateQuestion(level) {
+            // 輔助函數：取得範圍內的隨機整數，並隨機賦予正負號
+            function randNum(min, max) {
+                let num = Math.floor(Math.random() * (max - min + 1)) + min;
+                return Math.random() > 0.5 ? num : -num;
+            }
+
+            // 輔助函數：取得指定數量且絕對值不重複的隨機整數
+            function getUnique(count, min, max) {
+                let res = [];
+                while(res.length < count) {
+                    let n = randNum(min, max);
+                    if (!res.some(x => Math.abs(x) === Math.abs(n))) {
+                        res.push(n);
+                    }
+                }
+                return res;
+            }
+
+            let nums = [];
+
+            if (level >= 1 && level <= 3) {
+                // 暖身區：兩個個位數 (1-9)，絕對值不重複
+                nums = getUnique(2, 1, 9);
+            } else if (level >= 4 && level <= 6) {
+                // 挑戰區：兩個十位數 (10-20)，絕對值不重複
+                nums = getUnique(2, 10, 20);
+            } else if (level >= 7 && level <= 8) {
+                // 終極區：兩個十位數 (10-20) + 一個個位數 (1-9)
+                let pool = getUnique(2, 10, 20).concat(getUnique(1, 1, 9));
+                // 隨機打亂順序
+                nums = pool.sort(() => Math.random() - 0.5);
+            } else {
+                // Monster：兩個十位數 (10-20) + 兩個個位數 (1-9)
+                let pool = getUnique(2, 10, 20).concat(getUnique(2, 1, 9));
+                // 隨機打亂順序
+                nums = pool.sort(() => Math.random() - 0.5);
+            }
+
+            // 確保算式中最少包含一個減號 (第一個數字為負數，或後續數字為負數產生減號)
+            let hasMinus = nums.some((num, index) => {
+                if (index === 0) return num < 0; // 開頭是負數
+                return num < 0; // 中間有減法
+            });
+
+            if (!hasMinus) {
+                // 如果沒有減號，強行把第二個數字轉為負數，以產生減號
+                nums[1] = -Math.abs(nums[1]); 
+            }
+
+            // 組合算式與計算答案，確保不會出現兩個連續的運算符號 (+ - 或 - -)
+            let expr = nums[0].toString();
+            let ans = nums[0];
+
+            for (let i = 1; i < nums.length; i++) {
+                let num = nums[i];
+                ans += num;
+                if (num < 0) {
+                    expr += ` - ${Math.abs(num)}`;
+                } else {
+                    expr += ` + ${num}`;
+                }
+            }
+
+            return { expr, ans };
+        }
+
+        function startGame() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            
+            initGameData();
+            gameStartedAt = Date.now();
+            renderGrid();
+            updateDashboard();
+
+            // Force reflow/recalculation for layout stability on iPhone/iPad and Google Sites
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        function resetGame() {
+            document.getElementById('screen-intro').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        function renderGrid() {
+            const gridContainer = document.getElementById('game-grid');
+            gridContainer.innerHTML = '';
+
+            gridCells.forEach((cell) => {
+                const cellEl = document.createElement('div');
+                cellEl.className = "aspect-square-forced rounded-2xl flex flex-col items-center justify-center font-bold text-lg transition-all shadow-sm select-none cursor-pointer p-2 relative";
+
+                if (cell.type === 'monster') {
+                    if (monsterStatus === 'locked') {
+                        cellEl.className += " bg-purple-900/50 text-purple-300 border-2 border-dashed border-purple-400 cursor-not-allowed";
+                        cellEl.innerHTML = `<span class="text-2xl mb-1">👿</span><span class="text-xs">Monster (鎖定)</span>`;
+                    } else if (monsterStatus === 'unlocked') {
+                        cellEl.className += " bg-purple-600 hover:bg-purple-700 text-white animate-pulse shadow-lg ring-4 ring-purple-300";
+                        cellEl.innerHTML = `<span class="text-3xl mb-1 animate-bounce">👿</span><span class="text-xs font-extrabold">挑戰 Monster!</span>`;
+                        cellEl.onclick = () => openMonsterModal();
+                    } else if (monsterStatus === 'completed') {
+                        cellEl.className += " bg-purple-700 text-white";
+                        cellEl.innerHTML = `<span class="text-3xl mb-1">👑</span><span class="text-xs">Monster 擊敗</span>`;
+                    } else if (monsterStatus === 'failed') {
+                        cellEl.className += " bg-slate-400 text-white";
+                        cellEl.innerHTML = `<span class="text-3xl mb-1">💀</span><span class="text-xs">Monster 失敗</span>`;
+                    }
+                } else {
+                    // Level 1-8 cells
+                    if (cell.status === 'open') {
+                        cellEl.className += " bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-200 active:scale-95";
+                        cellEl.innerHTML = `<span class="text-xs opacity-70">Level</span><span class="text-2xl font-extrabold">${cell.level}</span>`;
+                        cellEl.onclick = () => openQuestionModal(cell.index);
+                    } else if (cell.status === 'o') {
+                        cellEl.className += " bg-emerald-500 text-white shadow-md";
+                        cellEl.innerHTML = `<span class="text-4xl font-black">O</span><span class="text-[10px] opacity-90">Lvl ${cell.level} (已佔領)</span>`;
+                    } else if (cell.status === 'x') {
+                        cellEl.className += " bg-slate-300 text-slate-600 cursor-not-allowed";
+                        cellEl.innerHTML = `<span class="text-4xl font-black">X</span><span class="text-[10px]">Lvl ${cell.level} (作廢)</span>`;
+                    }
+                }
+
+                gridContainer.appendChild(cellEl);
+            });
+        }
+
+        function updateDashboard() {
+            document.getElementById('current-score').innerText = score;
+            let completed = gridCells.filter(c => c.type === 'level' && c.status !== 'open').length;
+            document.getElementById('completed-count').innerText = completed;
+
+            let badge = document.getElementById('monster-status-badge');
+            if (completed === 8) {
+                if (monsterStatus === 'locked') {
+                    monsterStatus = 'unlocked';
+                    badge.className = "bg-purple-100 text-purple-700 px-3 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1 animate-bounce";
+                    badge.innerHTML = `✨ Monster 已解鎖！`;
+                    renderGrid();
+                }
+            } else {
+                badge.className = "bg-amber-100 text-amber-700 px-3 py-1.5 rounded-xl font-semibold text-sm flex items-center gap-1";
+                badge.innerHTML = `🔒 Monster 鎖定中`;
+            }
+        }
+
+        let currentInputStr = "";
+
+        function openQuestionModal(index) {
+            currentCellIndex = index;
+            let cell = gridCells[index];
+            currentLevelType = cell.level;
+            currentCorrectAnswer = cell.answer;
+
+            document.getElementById('modal-title').innerText = `Level ${cell.level} 挑戰`;
+            document.getElementById('modal-question-text').innerText = cell.expression;
+            currentInputStr = "";
+            updateAnswerDisplay();
+
+            document.getElementById('question-modal').classList.remove('hidden');
+            startTimer();
+        }
+
+        function openMonsterModal() {
+            currentCellIndex = 4;
+            currentLevelType = 'monster';
+            let q = generateQuestion(9); // Monster level question
+            currentCorrectAnswer = q.ans;
+
+            document.getElementById('modal-title').innerText = `👿 Monster 大魔王挑戰 (總分 × 2)`;
+            document.getElementById('modal-question-text').innerText = q.expr;
+            currentInputStr = "";
+            updateAnswerDisplay();
+
+            document.getElementById('question-modal').classList.remove('hidden');
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            questionStartTime = Date.now();
+            document.getElementById('modal-timer').innerText = timeLeft;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('modal-timer').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function keypadPress(char) {
+            if (char === '-' && currentInputStr.length > 0) return; // Only allow negative sign at start
+            if (currentInputStr.length >= 6) return; // Limit length
+            currentInputStr += char;
+            updateAnswerDisplay();
+        }
+
+        function keypadDelete() {
+            currentInputStr = "";
+            updateAnswerDisplay();
+        }
+
+        function updateAnswerDisplay() {
+            const display = document.getElementById('answer-display');
+            if (currentInputStr === "") {
+                display.innerHTML = `<span class="text-slate-300">輸入答案...</span>`;
+            } else {
+                display.innerText = currentInputStr;
+            }
+        }
+
+        function handleTimeOut() {
+            closeModal();
+            if (currentLevelType === 'monster') {
+                monsterStatus = 'failed';
+                monsterResult = false;
+                checkGameEnd();
+            } else {
+                let cell = gridCells[currentCellIndex];
+                cell.status = 'x';
+                renderGrid();
+                updateDashboard();
+                checkGameEnd();
+            }
+        }
+
+        function closeModal() {
+            clearInterval(timerInterval);
+            document.getElementById('question-modal').classList.add('hidden');
+        }
+
+        function submitAnswer() {
+            if (currentInputStr === "") return;
+            let userAns = parseInt(currentInputStr, 10);
+            if (isNaN(userAns)) return;
+
+            clearInterval(timerInterval);
+            let timeElapsed = (Date.now() - questionStartTime) / 1000;
+            let isCorrect = (userAns === currentCorrectAnswer);
+
+            closeModal();
+
+            if (currentLevelType === 'monster') {
+                monsterResult = isCorrect;
+                monsterStatus = isCorrect ? 'completed' : 'failed';
+                gridCells[4].status = isCorrect ? 'completed' : 'failed'; // 修復：將中間格子的狀態更新，使中間的橫/直線能正確連線
+                
+                if (isCorrect) {
+                    // 計算因 Monster 成功而產生的新連線，在分數翻倍前先加入連線獎勵
+                    let newLinesCount = calculateLines();
+                    if (newLinesCount > currentLineCount) {
+                        let linesGained = newLinesCount - currentLineCount;
+                        score += (linesGained * 200);
+                        currentLineCount = newLinesCount;
+                    }
+                    
+                    // Monster correct: double total score so far
+                    score = score * 2;
+                }
+                renderGrid();
+                updateDashboard(); // 確保進入結算前更新畫面上的分數
+                // Proceed to finale
+                setTimeout(() => showSummaryScreen(timeElapsed), 500);
+            } else {
+                let cell = gridCells[currentCellIndex];
+                if (isCorrect) {
+                    cell.status = 'o';
+                    correctCount++;
+                    score += 50; // Base correct bonus
+
+                    // Speed bonus
+                    if (timeElapsed <= 10) {
+                        score += 20;
+                        speedBonusEarned += 20;
+                    }
+
+                    // 檢查是否有新的連線，並即時給予連線獎勵
+                    let newLinesCount = calculateLines();
+                    if (newLinesCount > currentLineCount) {
+                        let linesGained = newLinesCount - currentLineCount;
+                        score += (linesGained * 200);
+                        currentLineCount = newLinesCount;
+                    }
+                } else {
+                    cell.status = 'x';
+                }
+
+                renderGrid();
+                updateDashboard();
+                checkGameEnd();
+            }
+        }
+
+        function checkGameEnd() {
+            let completed = gridCells.filter(c => c.type === 'level' && c.status !== 'open').length;
+            if (completed === 8 && monsterStatus === 'unlocked') {
+                // Wait for player to click Monster
+            }
+        }
+
+        // Line detection and score calculation for summary (ONLY Horizontal and Vertical as requested)
+        function calculateLines() {
+            // Grid indices:
+            // 0 1 2
+            // 3 4 5
+            // 6 7 8
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8]  // cols (Removed diagonals as per new screenshot rules)
+            ];
+
+            let lineCount = 0;
+            lines.forEach(line => {
+                let [a, b, c] = line;
+                if (
+                    (gridCells[a].status === 'o' || gridCells[a].status === 'completed') &&
+                    (gridCells[b].status === 'o' || gridCells[b].status === 'completed') &&
+                    (gridCells[c].status === 'o' || gridCells[c].status === 'completed')
+                ) {
+                    lineCount++;
+                }
+            });
+            return lineCount;
+        }
+
+        function showSummaryScreen(extraMonsterTime = 0) {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-summary').classList.remove('hidden');
+
+            // Calculate line bonuses
+            let linesCount = calculateLines();
+            let lineBonus = linesCount * 200;
+            
+            // Add line bonus to score if not already added
+            // Note: Let's calculate total breakdown correctly
+            let baseScore = 100;
+            let correctScore = correctCount * 50;
+            let speedBonus = speedBonusEarned;
+            
+            let preMonsterScore = baseScore + correctScore + speedBonus + lineBonus;
+            
+            let finalScore = preMonsterScore;
+            if (monsterResult === true) {
+                // If monster was correct, score was multiplied by 2 in submitAnswer
+                // Let's compute precisely: preMonsterScore * 2
+                finalScore = preMonsterScore * 2;
+            }
+
+            document.getElementById('summary-base').innerText = `${baseScore} 分`;
+            document.getElementById('summary-correct').innerText = `+${correctScore} 分 (${correctCount}題)`;
+            document.getElementById('summary-speed').innerText = `+${speedBonus} 分`;
+            document.getElementById('summary-lines-count').innerText = linesCount;
+            document.getElementById('summary-lines').innerText = `+${lineBonus} 分`;
+            
+            let monsterText = "未挑戰";
+            if (monsterResult === true) {
+                monsterText = "豪賭成功 (總分 × 2)";
+            } else if (monsterResult === false) {
+                monsterText = "豪賭失敗 (不扣分)";
+            }
+            document.getElementById('summary-monster').innerText = monsterText;
+            document.getElementById('summary-final').innerText = `${finalScore} 分`;
+
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // When all 8 levels are finished and monster is attempted/failed without extra time, trigger summary automatically if monster failed
+        // Let's hook into cell status update check
+        const originalRenderGrid = renderGrid;
+        renderGrid = function() {
+            originalRenderGrid();
+            let completed = gridCells.filter(c => c.type === 'level' && c.status !== 'open').length;
+            if (completed === 8 && monsterStatus === 'failed') {
+                setTimeout(() => showSummaryScreen(0), 600);
+            }
+        };
+    </script>
+</body>
+</html>
